@@ -114,7 +114,7 @@ i { font-style: normal; color: var(--rule-2); padding: 0 .35em; }
   font-size: 14px; color: var(--muted); text-decoration: none;
   transition: color .15s, padding .2s;
 }
-.toc a .n { font: 400 11px/1 var(--mono); color: var(--rule-2); transition: color .15s; }
+.toc a .n { font: 400 11px/1 var(--mono); color: var(--muted); transition: color .15s; }
 .toc a:hover { color: var(--ink); }
 .toc a.active { color: var(--ink); padding-left: 8px; }
 .toc a.active .n { color: var(--accent); }
