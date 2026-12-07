@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Knowing When Not to Recommend, MSc thesis by Syed Amin Al Mahim</title>
+  <meta name="description" content="Companion to the MSc thesis Knowing When Not to Recommend: Group-Level Risk Guarantees and Preference Ranges in Recipe Recommendation. Four research questions, interactive figures and exact values from the thesis tables." />
+  <meta name="author" content="Syed Amin Al Mahim" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0e131c" media="(prefers-color-scheme: dark)" />
+  <link rel="canonical" href="https://hasibmahim.github.io/thesis.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://hasibmahim.github.io/thesis.html" />
+  <meta property="og:title" content="Knowing When Not to Recommend, MSc thesis" />
+  <meta property="og:description" content="One shared cutoff met a 2.5% risk target on average, yet users with little history were at 3.22%. A cutoff per group fixed it." />
+  <meta property="og:image" content="https://hasibmahim.github.io/assets/portrait-mahim.jpg" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="assets/site.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Thesis",
+    "name": "Knowing When Not to Recommend: Group-Level Risk Guarantees and Preference Ranges in Recipe Recommendation",
+    "author": { "@type": "Person", "name": "Syed Amin Al Mahim", "url": "https://hasibmahim.github.io/" },
+    "inSupportOf": "MSc in Computer Science and Engineering",
+    "sourceOrganization": { "@type": "CollegeOrUniversity", "name": "University of Oulu" },
+    "dateCreated": "2026-12"
+  }
+  </script>
+</head>
+<body class="page-thesis">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top" id="top">
+    <div class="top-in">
+      <a class="mark" href="index.html" aria-label="Syed Amin Al Mahim, home page">
+        <svg viewBox="0 0 28 28" aria-hidden="true" class="mark-icon">
+          <circle cx="5" cy="16" r="2.6" class="m-ok"/><circle cx="10.5" cy="12" r="2.6" class="m-ok"/><circle cx="10.5" cy="19" r="2.6" class="m-ok"/>
+          <line x1="15.5" y1="5" x2="15.5" y2="24" class="m-cut"/>
+          <circle cx="21" cy="12" r="2.2" class="m-held"/><circle cx="21" cy="19" r="2.2" class="m-held"/>
+        </svg>
+        <span>Syed Amin Al Mahim</span>
+      </a>
+      <nav class="nav" aria-label="Thesis sections">
+        <a href="#setup">Setup</a>
+        <a href="#q1">Evidence</a>
+        <a href="#q2">Taste ranges</a>
+        <a href="#risk">Group risk</a>
+        <a href="#drift">Drift</a>
+        <a class="nav-cv" href="index.html">Home</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" class="fill"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <header class="t-cover">
+      <p class="t-kicker">MSc thesis, University of Oulu, submitted December 2026</p>
+      <h1>Knowing When Not to Recommend</h1>
+      <p class="t-deck">Group-Level Risk Guarantees and Preference Ranges in Recipe Recommendation</p>
+      <dl class="t-meta">
+        <div><dt>Author</dt><dd><a href="index.html">Syed Amin Al Mahim</a></dd></div>
+        <div><dt>Supervisors</dt><dd>Prof. Mourad Oussalah and Dr. Mehrdad Rostami</dd></div>
+        <div><dt>Data</dt><dd><a href="https://gitlab.com/felix134/connected-recipe-data-set" target="_blank" rel="noopener">HUMMUS recipe reviews</a>, 20,244 users</dd></div>
+        <div><dt>Full text</dt><dd>76 pages. Will be linked here once approved and published in OuluREPO.</dd></div>
+      </dl>
+    </header>
+
+    <section class="t-lead" aria-label="The thesis in short">
+      <p class="t-lead-big">A recommender can keep its promise about mistakes on average and still break it for the people it knows least about.</p>
+      <div class="t-stats">
+        <p><b>3.22%</b><span>mean risk for users with one or two earlier ratings, against a 2.5% target, with one shared cutoff</span></p>
+        <p><b>93.6%</b><span>of 1,000 random splits put these users above the target</span></p>
+        <p><b>2.49%</b><span>their mean risk once each group gets its own cutoff</span></p>
+      </div>
+      <p class="t-note">Values from Table 11, page 49. Mean over 1,000 calibration and test splits.</p>
+    </section>
+
+    <!-- Setup -->
+    <section id="setup" class="sec" aria-labelledby="setup-h">
+      <h2 id="setup-h" class="sec-h">The setup</h2>
+      <div class="sec-body">
+        <div class="prose">
+          <p>When a recommender has little evidence about a person, should it suggest the recipe or hold back? I studied that decision on one rated target recipe per user, for 20,244 users in the HUMMUS corpus. Nearly half had only one earlier rating. A dislike means a target rating below 4 stars, and 8.7% of targets were disliked.</p>
+          <p>Every model sees only evidence from before the target date. It scores the chance of a dislike, and suggests the recipe only if the score is at or below a calibrated cutoff. The study uses recipes that people chose to rate, so it cannot say how the same rules would behave on recipes nobody rated, or in a live system.</p>
+        </div>
+
+        <h3 class="sub-h">Three groups of users, fixed before any model runs</h3>
+        <dl class="facts">
+          <div><dt>Sparse</dt><dd>One or two earlier ratings.</dd></div>
+          <div><dt>Warm</dt><dd>Three or more earlier ratings, and the last one at most 970.5 days before the target.</dd></div>
+          <div><dt>Stale</dt><dd>Three or more earlier ratings, but a gap longer than 970.5 days.</dd></div>
+        </dl>
+
+        <h3 class="sub-h">Three ways to count</h3>
+        <dl class="facts">
+          <div><dt>Joint risk</dt><dd>Of all decisions, the share that suggest a recipe the person dislikes. This is what the promise caps.</dd></div>
+          <div><dt>Coverage</dt><dd>Of all decisions, the share that suggest a recipe. Higher is more useful.</dd></div>
+          <div><dt>Selective risk</dt><dd>Of the suggestions made, the share that turn out to be disliked.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Q1 -->
+    <section id="q1" class="sec" aria-labelledby="q1-h">
+      <p class="sec-h">Question 1</p>
+      <div class="sec-body">
+        <h2 id="q1-h" class="t-q">Which evidence predicts a dislike?</h2>
+        <div class="prose">
+          <p>Claims that language models pulled from a person's own reviews barely changed how well a Bayesian rating model ranked likely dislikes. Sparse users write little, and for Warm users the ratings already say most of it. Recipe-level defect profiles, built from all reviews before the cutoff and paired with an encoder for new recipes, did help. The gain came from Sparse users.</p>
+        </div>
+
+        <figure class="t-fig">
+          <figcaption class="t-fig-h">Change in test AUROC, with 95% bootstrap intervals</figcaption>
+          <div class="ci" id="auroc" role="img" aria-label="AUROC with 95 percent intervals for four comparisons. Values are in the table below."></div>
+          <div class="t-scroll"><table class="t-table">
+            <thead><tr><th scope="col">Comparison</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Change [95% CI]</th><th scope="col">p</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">All users, ratings model to defect blend</th><td>0.6893</td><td>0.7185</td><td>+0.0292 [+0.0122, +0.0476]</td><td>≤ 0.002</td></tr>
+              <tr><th scope="row">Sparse users</th><td>0.6715</td><td>0.7099</td><td>+0.0384 [+0.0118, +0.0640]</td><td>≤ 0.002</td></tr>
+              <tr><th scope="row">Warm users</th><td>0.7208</td><td>0.7410</td><td>+0.0202 [−0.0197, +0.0618]</td><td>0.318</td></tr>
+              <tr><th scope="row">Review claims added (Qwen2.5-7B)</th><td>0.6893</td><td>0.6909</td><td>+0.0016 [−0.0002, +0.0033]</td><td>0.226</td></tr>
+            </tbody>
+          </table></div>
+          <p class="t-src">Table 5, page 41, and Table 6, page 43. Main test block: 4,186 users, 380 dislikes. On the later, post-2013 block the gain was smaller and not significant (0.6494 to 0.6731, p = 0.136).</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Q2 -->
+    <section id="q2" class="sec" aria-labelledby="q2-h">
+      <p class="sec-h">Question 2</p>
+      <div class="sec-body">
+        <h2 id="q2-h" class="t-q">Can a model learn someone's acceptable range?</h2>
+        <div class="prose">
+          <p>A review often describes a different dish from the recipe, because the cook changed ingredients or amounts. I rebuilt the dish as it was cooked, and estimated each person's acceptable range on taste dimensions such as sweet and salty. On simulated users the model recovered the true ranges.</p>
+          <p>On real histories it did not pay off. None of the four main comparisons survived correction for multiple testing on either test block, and a smoothed recipe average was as good or better. I report this as found: a clean negative result tells the next person where not to dig.</p>
+        </div>
+        <p class="t-src">Tables 9 and 10, pages 45 to 46. Upper 95% bounds on any gain over the smoothed recipe mean: +0.60 and +0.42 percentage points.</p>
+      </div>
+    </section>
+
+    <!-- Q3: group risk -->
+    <section id="risk" class="sec" aria-labelledby="risk-h">
+      <p class="sec-h">Question 3</p>
+      <div class="sec-body">
+        <h2 id="risk-h" class="t-q">Who carries the risk?</h2>
+        <div class="prose">
+          <p>With conformal risk control and one shared cutoff, the promise held for all users together: 2.49% against a 2.5% target. It held because Warm users sat far below it, at 1.43%, while Sparse users sat above it at 3.22%. Sparse users dislike more of their targets (10.68% against 6.31% for Warm), and the model ranks them less well.</p>
+          <p>A separate cutoff for each group brought every group under the target. The price is coverage: Sparse users get fewer suggestions, and Warm users get many more.</p>
+        </div>
+
+        <figure class="t-fig wide" id="fig-risk">
+          <div class="t-fig-top">
+            <figcaption class="t-fig-h">Mean over 1,000 splits, 2.5% target</figcaption>
+            <div class="t-ctls">
+              <div class="seg" role="group" aria-label="Cutoff rule">
+                <button type="button" data-rule="global" aria-pressed="true">One shared cutoff</button>
+                <button type="button" data-rule="group" aria-pressed="false">One per group</button>
+              </div>
+              <div class="seg" role="group" aria-label="Measure">
+                <button type="button" data-measure="joint" aria-pressed="true">Joint risk</button>
+                <button type="button" data-measure="cov" aria-pressed="false">Coverage</button>
+                <button type="button" data-measure="sel" aria-pressed="false">Selective risk</button>
+              </div>
+            </div>
+          </div>
+          <div class="bars" data-bars aria-hidden="true"></div>
+          <p class="t-readout" data-readout aria-live="polite"></p>
+          <details class="more">
+            <summary>Exact values</summary>
+            <div class="t-scroll">
+              <table class="t-table">
+                <thead><tr><th scope="col">Rule</th><th scope="col">Group</th><th scope="col">Coverage</th><th scope="col">Joint risk [2.5, 97.5 pct]</th><th scope="col">Splits above 2.5%</th><th scope="col">Selective risk</th></tr></thead>
+                <tbody data-risk-table></tbody>
+              </table>
+            </div>
+          </details>
+          <p class="t-src">Table 11, page 49. Score model B0. 3,978 calibration and 4,186 test users per split. The guarantee is on expected risk, so single splits can go over the target. Whiskers show the 2.5th to 97.5th percentile across splits.</p>
+        </figure>
+
+        <div class="prose">
+          <p>Better scores win back some of that coverage. With recipe defect profiles, Sparse coverage under per-group cutoffs rose from 39.0% to 47.4% at the same 2.5% target, with risk still at 2.48%, and their selective risk fell from 6.33% to 5.17% (Table 12, page 49).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Q4: drift -->
+    <section id="drift" class="sec" aria-labelledby="drift-h">
+      <p class="sec-h">Question 4</p>
+      <div class="sec-body">
+        <h2 id="drift-h" class="t-q">What happens when taste changes over time?</h2>
+        <div class="prose">
+          <p>After 2013, dislike rates rose, and fixed cutoffs fell behind year by year. Even a cutoff refitted every year with full hindsight could not keep up. Online methods update the cutoff as feedback arrives. The question then becomes who keeps getting suggestions.</p>
+          <p>One shared online cutoff (Global ACI) held Sparse risk near the target by tightening for everyone, which cut Warm coverage to 68.1% at a 5% target. Updating each group on its own (Group ACI) held Sparse risk at 5.06% and kept Warm coverage at 86.5%.</p>
+        </div>
+
+        <figure class="t-fig wide" id="fig-years">
+          <figcaption class="t-fig-h">Sparse joint risk by year, 5% target</figcaption>
+          <div class="lines" data-lines role="img" aria-label="Line chart of Sparse joint risk from 2013 to 2017 and later. Static global rises from 5.64 to 9.40 percent. Group ACI stays between 4.68 and 5.29 percent. Values are in the table below."></div>
+          <details class="more">
+            <summary>Exact values</summary>
+            <div class="t-scroll">
+              <table class="t-table">
+                <thead><tr><th scope="col">Method</th><th scope="col">2013</th><th scope="col">2014</th><th scope="col">2015</th><th scope="col">2016</th><th scope="col">2017+</th></tr></thead>
+                <tbody data-years-table></tbody>
+              </table>
+            </div>
+          </details>
+          <p class="t-src">Table 14, page 51. Score model B3ratings, 2,457 post-2013 test users in time order, calibrated on 1,657 earlier users.</p>
+        </figure>
+
+        <figure class="t-fig wide" id="fig-drift">
+          <div class="t-fig-top">
+            <figcaption class="t-fig-h">Eight methods on the post-2013 stream</figcaption>
+            <div class="t-ctls">
+              <div class="seg" role="group" aria-label="Risk target">
+                <button type="button" data-alpha="2.5" aria-pressed="false">2.5%</button>
+                <button type="button" data-alpha="5" aria-pressed="true">5%</button>
+                <button type="button" data-alpha="7.5" aria-pressed="false">7.5%</button>
+              </div>
+              <div class="seg" role="group" aria-label="Measure">
+                <button type="button" data-measure="sp" aria-pressed="true">Sparse risk</button>
+                <button type="button" data-measure="spc" aria-pressed="false">Sparse coverage</button>
+                <button type="button" data-measure="wc" aria-pressed="false">Warm coverage</button>
+              </div>
+            </div>
+          </div>
+          <div class="bars" data-bars aria-hidden="true"></div>
+          <p class="t-readout" data-readout aria-live="polite"></p>
+          <ul class="legend t-legend">
+            <li><span class="sw sw-err"></span>Whole 95% interval above the target</li>
+            <li><span class="sw sw-ok"></span>Not clearly above the target</li>
+            <li><span class="sw sw-tgt"></span>Target</li>
+          </ul>
+          <details class="more">
+            <summary>Exact values</summary>
+            <div class="t-scroll">
+              <table class="t-table">
+                <thead><tr><th scope="col">Method</th><th scope="col">Sparse risk [95% CI]</th><th scope="col">Sparse coverage</th><th scope="col">Warm risk</th><th scope="col">Warm coverage</th></tr></thead>
+                <tbody data-drift-table></tbody>
+              </table>
+            </div>
+          </details>
+          <p class="t-src">Table 13, page 50. Intervals are 2,000-draw month-block bootstrap. The hindsight oracle sees future outcomes and is a reference, not a method you can deploy.</p>
+        </figure>
+
+        <h3 class="sub-h">Stress tests at the 5% target</h3>
+        <div class="t-scroll"><table class="t-table">
+          <thead><tr><th scope="col">What went wrong with feedback</th><th scope="col">Sparse risk</th><th scope="col">Sparse coverage</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">None (immediate feedback)</th><td>5.06%</td><td>60.7%</td></tr>
+            <tr><th scope="row">Ratings arrive 30 days late</th><td>5.11%</td><td>56.7%</td></tr>
+            <tr><th scope="row">Ratings arrive 180 days late</th><td>6.07%</td><td>53.0%</td></tr>
+            <tr><th scope="row">75% of feedback missing at random, reweighted</th><td>5.16% ± 0.73</td><td>49.0%</td></tr>
+            <tr><th scope="row">75% missing, ignored (naive)</th><td>7.84%</td><td>not reported</td></tr>
+          </tbody>
+        </table></div>
+        <p class="t-src">Table 15, page 51. Group ACI with B3ratings. Random settings use 30 seeds; ± is the spread across seeds. Naive row uses the better of the two naive rules (Naive Skip).</p>
+      </div>
+    </section>
+
+    <!-- Limits -->
+    <section id="limits" class="sec" aria-labelledby="limits-h">
+      <h2 id="limits-h" class="sec-h">What it does not show</h2>
+      <div class="sec-body">
+        <ul class="t-list">
+          <li>It is an offline study on one public dataset, using recipes that people chose to rate. It is not a deployed system.</li>
+          <li>The guarantees are on expected risk across splits. Any single split can go over the target.</li>
+          <li>The Sparse group is defined by one or two earlier ratings in this cohort, not by being new to the platform.</li>
+          <li>It evaluates recommendation decisions and makes no health claim.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Chapters -->
+    <section id="chapters" class="sec" aria-labelledby="chapters-h">
+      <h2 id="chapters-h" class="sec-h">Chapters</h2>
+      <div class="sec-body">
+        <ol class="t-chapters">
+          <li><span>Introduction</span><span>9</span></li>
+          <li><span>Background and related work</span><span>14</span></li>
+          <li><span>Data and evaluation protocol</span><span>19</span></li>
+          <li><span>Methodology</span><span>25</span></li>
+          <li><span>Experimental results</span><span>41</span></li>
+          <li><span>Discussion and limitations</span><span>55</span></li>
+          <li><span>Conclusion</span><span>60</span></li>
+          <li><span>References</span><span>62</span></li>
+          <li><span>Appendices, including reproducibility details</span><span>66</span></li>
+        </ol>
+        <p class="t-src">Page numbers refer to the submitted PDF.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>© <span id="year">2026</span> Syed Amin Al Mahim. University of Oulu, December 2026.</p>
+      <a href="index.html">Back to the home page</a>
+    </footer>
+  </main>
+
+  <script src="assets/site.js" defer></script>
+  <script src="assets/thesis.js" defer></script>
+</body>
+</html>

@@ -14,9 +14,14 @@ A lightweight, responsive personal academic website designed for research visibi
 ## Files
 
 - `index.html` — the complete website
-- `assets/styles.css` — visual system and responsive layout
-- `assets/app.js` — theme toggle, mobile navigation, reveal effects, BibTeX copy
+- `assets/site.css` — visual system and responsive layout
+- `assets/site.js` — theme toggle, section highlight, BibTeX copy, and the live thesis figure (made-up demo data, seeded so it looks the same for every visitor)
 - `assets/favicon.svg` — site icon
+- `thesis.html` and `assets/thesis.js` — thesis companion: four research questions, interactive figures and exact values from the thesis tables (page numbers given)
+- `cv.html` — the academic CV as a web page; printing it (A4) produces `assets/Syed_Amin_Al_Mahim_CV.pdf`
+- `assets/Syed_Amin_Al_Mahim_CV.pdf.b64` — the deploy workflow decodes this into the CV PDF, so update it whenever the PDF changes (`base64 -w 76 assets/Syed_Amin_Al_Mahim_CV.pdf > assets/Syed_Amin_Al_Mahim_CV.pdf.b64`)
+- `assets/fonts.css` and `assets/fonts/` — self-hosted Instrument Sans and Source Serif 4 (SIL Open Font License); the site makes no third-party requests
+- `assets/portrait-mahim.webp` / `.jpg` — portrait
 - `assets/Syed_Amin_Al_Mahim_CV.pdf` — downloadable current CV
 - `.github/workflows/pages.yml` — automatic GitHub Pages deployment
 - `.nojekyll` — disables Jekyll processing
