@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#07152b" />
-  <meta name="description" content="Syed Amin Al Mahim — MSc researcher and Research Assistant at the University of Oulu. Current thesis: Representation-Aligned Feedback Correction for reliable Bayesian preference modelling under modified-item feedback." />
+  <meta name="description" content="Syed Amin Al Mahim — MSc researcher and Research Assistant at the University of Oulu. MSc thesis: Knowing When Not to Recommend, on group-level risk guarantees and preference ranges in recipe recommendation." />
   <meta property="og:image" content="assets/profile-mahim.jpg" />
   <meta name="author" content="Syed Amin Al Mahim" />
   <meta property="og:title" content="Syed Amin Al Mahim — Research & Academic Portfolio" />
@@ -47,7 +47,7 @@
       "Research Software Engineering",
       "Bayesian Preference Modelling",
       "Selective Prediction",
-      "Representation-Aligned Feedback Correction"
+      "Conformal Risk Control"
     ]
   }
   </script>
@@ -123,8 +123,8 @@
           </p>
 
           <a class="current-thesis-link" href="#thesis">
-            <span class="current-thesis-label">Current MSc thesis</span>
-            <span class="current-thesis-title">When the Logged Item Is Not the Consumed Item</span>
+            <span class="current-thesis-label">MSc thesis · submitted 2026</span>
+            <span class="current-thesis-title">Knowing When Not to Recommend</span>
             <span class="current-thesis-arrow" aria-hidden="true">↘</span>
           </a>
 
@@ -240,8 +240,8 @@
           <strong>ML + sensing + systems</strong>
         </div>
         <div>
-          <span class="signal-label">Current thesis</span>
-          <strong>Representation-aligned feedback correction</strong>
+          <span class="signal-label">MSc thesis</span>
+          <strong>Group-level risk guarantees</strong>
         </div>
         <div>
           <span class="signal-label">Next chapter</span>
@@ -364,8 +364,8 @@
       <div class="container">
         <div class="thesis-header reveal">
           <div>
-            <span class="kicker">Current MSc thesis · 2026</span>
-            <h2>When the Logged Item Is Not the Consumed Item:<br/><span>Representation-Aligned Feedback Correction</span></h2>
+            <span class="kicker">MSc thesis · submitted December 2026</span>
+            <h2>Knowing When Not to Recommend:<br/><span>Group-Level Risk Guarantees and Preference Ranges in Recipe Recommendation</span></h2>
           </div>
           <div class="thesis-meta">
             <div><span>Institution</span><strong>University of Oulu</strong></div>
@@ -379,89 +379,91 @@
           <div class="thesis-statement">
             <span class="thesis-chip">Core research question</span>
             <p>
-              When a review describes a recipe that the user modified before eating it, should that mismatch be
-              corrected as an error in the item representation, or treated as residual uncertainty in the outcome?
+              Most users leave very little rating history. Can a recipe recommender predict which dishes a user will
+              dislike, and keep a promise about how often it gets this wrong that holds for every group of users,
+              not only on average?
             </p>
             <div class="thesis-callout">
-              <strong>The central idea:</strong> the correct treatment of a described item change depends on the
-              change <em>relative to the model representation</em> — not on the edit alone.
+              <strong>The central finding:</strong> a risk guarantee that holds on average can break for users with
+              sparse histories. Calibrating each user group separately, and updating online as behaviour changes over time,
+              restores the promise for every group.
             </div>
           </div>
 
           <div class="thesis-diagram" aria-label="Thesis pipeline">
-            <div class="diagram-node"><small>Logged recipe</small><strong>φᵣ</strong></div>
+            <div class="diagram-node"><small>Earlier history</small><strong>ratings + reviews</strong></div>
             <span class="diagram-arrow">→</span>
-            <div class="diagram-node"><small>Historical review</small><strong>edit + stance</strong></div>
+            <div class="diagram-node"><small>Dislike risk</small><strong>Bayesian + recipe defects</strong></div>
             <span class="diagram-arrow">→</span>
             <div class="diagram-split">
-              <div class="diagram-node accent"><small>inside representation</small><strong>Δ</strong></div>
-              <div class="diagram-node teal"><small>outside representation</small><strong>residual ξ</strong></div>
+              <div class="diagram-node accent"><small>Sparse users</small><strong>own cutoff</strong></div>
+              <div class="diagram-node teal"><small>Warm users</small><strong>own cutoff</strong></div>
             </div>
             <span class="diagram-arrow">→</span>
-            <div class="diagram-node wide"><small>Representation-aligned correction</small><strong>RAFC</strong></div>
+            <div class="diagram-node wide"><small>Online adaptation over time</small><strong>Group ACI</strong></div>
             <span class="diagram-arrow">→</span>
-            <div class="diagram-node wide"><small>Temporal Bayesian user belief</small><strong>p(θᵤ | history)</strong></div>
+            <div class="diagram-node wide"><small>Decision</small><strong>recommend or hold back</strong></div>
           </div>
         </div>
 
         <div class="thesis-grid">
           <article class="thesis-card reveal">
             <span class="card-index">01</span>
-            <h3>Historical evidence, corrected before updating</h3>
+            <h3>Does review text help predict dislikes?</h3>
             <p>
-              Reviews are decomposed into preference stance, recipe edits, edit motive, and semantic reliability.
-              In-representation edits can shift the expected item state; out-of-representation effects are routed to
-              residual uncertainty rather than being blindly mean-corrected.
+              Language-model claims extracted from users' own reviews added almost nothing over a Bayesian rating model.
+              Recipe-level defect profiles built from earlier reviews, with a cold-item encoder, raised development-test
+              AUROC from 0.6893 to 0.7185, a gain driven mainly by users with sparse histories.
             </p>
-            <div class="tag-row"><span>Bayesian updating</span><span>ACSA</span><span>Reliability</span><span>Measurement error</span></div>
+            <div class="tag-row"><span>Bayesian modelling</span><span>LLM extraction</span><span>Cold start</span><span>AUROC</span></div>
           </article>
 
           <article class="thesis-card reveal">
             <span class="card-index">02</span>
-            <h3>Leakage-proof temporal evaluation</h3>
+            <h3>Personal taste ranges: a tested idea that did not win</h3>
             <p>
-              The target rating and target review remain sealed. The primary Track A analysis uses one target per
-              user, with user-level and temporal separation, so every prediction is based strictly on historical evidence
-              available before the target time.
+              I reconstructed the dish as it was actually cooked and learned each user's acceptable taste range.
+              The method recovered known boundaries on synthetic users, but on real histories it gave no gain after
+              correcting for multiple comparisons and did not beat a smoothed recipe average. It is reported as found.
             </p>
-            <div class="tag-row"><span>One target / user</span><span>Temporal split</span><span>User separation</span></div>
+            <div class="tag-row"><span>Preference ranges</span><span>Ranking</span><span>Negative result</span></div>
           </article>
 
           <article class="thesis-card reveal">
             <span class="card-index">03</span>
-            <h3>Selective dislike prediction on low-health recipes</h3>
+            <h3>Risk guarantees that hold for every group</h3>
             <p>
-              The downstream task is a post-selection intervention: after a user opens a NutriScore D/E recipe, the
-              model estimates dislike risk and either makes a prediction or abstains. Calibration controls a monotone
-              false-discovery-style risk, while selective risk and coverage are reported separately.
+              With conformal risk control at a 2.5% target, one global cutoff left users with sparse histories at
+              3.22% mean risk across 1,000 random splits. Per-group calibration restored the target at a cost in
+              coverage; adding recipe defect scores won back 8.4 percentage points of safe coverage for those users.
             </p>
-            <div class="tag-row"><span>Selective prediction</span><span>CRC</span><span>Risk–coverage</span><span>α = 0.05</span></div>
+            <div class="tag-row"><span>Conformal risk control</span><span>Group fairness</span><span>Selective prediction</span></div>
           </article>
 
           <article class="thesis-card reveal">
             <span class="card-index">04</span>
-            <h3>Model comparison designed to isolate the contribution</h3>
+            <h3>Keeping the promise as behaviour changes</h3>
             <p>
-              The study compares a ratings-only baseline, uncorrected review features, automatic correction,
-              reliability-weighted correction, and manual/oracle correction on the annotated subset. Representation
-              interventions test whether an edit changes category when its corresponding feature is removed.
+              After 2013, rising dislike rates broke fixed cutoffs. At a 5% target, a shared online cutoff cut coverage
+              for recently active users with longer histories to 68.1%. Per-group online adaptation (Group ACI) kept 86.5%
+              while holding the target for sparse users, and it tolerated 30-day rating delays and 75% missing feedback.
             </p>
-            <div class="tag-row"><span>Ratings-only</span><span>Automatic</span><span>Reliability-weighted</span><span>Oracle</span></div>
+            <div class="tag-row"><span>Online conformal</span><span>Distribution shift</span><span>Delayed feedback</span></div>
           </article>
         </div>
 
         <div class="thesis-boundary reveal">
           <div>
-            <span class="boundary-label">Data integrity</span>
-            <p><strong>Ratings 2.5 are excluded from rating-based outcomes</strong>; their review text can remain as historical evidence. Rating 6 records are also excluded from ordinal outcomes.</p>
+            <span class="boundary-label">Evaluation</span>
+            <p><strong>Leakage-safe, time-ordered evaluation.</strong> 20,244 users with one target each, predicted only from evidence available before the target time; 8.7% of target recipes were disliked.</p>
           </div>
           <div>
             <span class="boundary-label">Scope boundary</span>
-            <p><strong>Realised health is outside the main MSc claim.</strong> Without a validated mapping from recipe edits to nutrient changes, the study does not claim health-as-consumed.</p>
+            <p><strong>An offline study on one public dataset.</strong> It is a retrospective evaluation of recommendation decisions, not a deployed system and not a health claim.</p>
           </div>
           <div>
-            <span class="boundary-label">Interpretation</span>
-            <p><strong>This is not an open-catalogue recommender guarantee.</strong> It is retrospective/selective prediction over observed low-health interactions, framed as a post-selection intervention.</p>
+            <span class="boundary-label">Reporting</span>
+            <p><strong>Negative results are reported as found.</strong> Review text and personal taste ranges did not help where expected, and the thesis says so.</p>
           </div>
         </div>
       </div>
@@ -565,7 +567,7 @@
             </div>
             <div class="project-body">
               <div>
-                <h3>Personal Word Repository — RESTful API</h3>
+                <h3>Personal Word Repository: RESTful API</h3>
                 <p>
                   Contributed to a documented REST API using Flask, SQLAlchemy, SQLite, OpenAPI, Pytest,
                   Docker, and Docker Compose, with a deployment-ready engineering workflow.
